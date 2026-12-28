@@ -28,7 +28,6 @@
       align-items: center;
       padding: 20px;
     }
-    /* Stars & Ambience */
     .stars {
       position: absolute;
       top: 0; left: 0; width: 100%; height: 100%;
@@ -58,7 +57,212 @@
       border-radius: 50% 0 50% 0;
       opacity: 0.7;
     }
-    /* Sparrow */
     .sparrow-wrapper {
       position: absolute;
-      top: calc(30%
+      top: calc(30% - 55px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 3;
+      cursor: pointer;
+      transition: all 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .sparrow {
+      font-size: 55px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+      animation: gentle-bob 3s ease-in-out infinite alternate;
+    }
+    .scroll-bundle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: -2px;
+      animation: gentle-swing 2.5s ease-in-out infinite alternate;
+      cursor: pointer;
+    }
+    .string {
+      width: 2px;
+      height: 14px;
+      background: #ffd700;
+      box-shadow: 0 0 5px rgba(255,215,0,0.6);
+    }
+    .scroll-tied {
+      background: linear-gradient(135deg, #f5e6c8, #dfcaa0);
+      border: 1px solid #b59b68;
+      border-radius: 4px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #5c3a10;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4), 0 0 8px rgba(255,215,0,0.4);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      font-family: sans-serif;
+    }
+    .scroll-tied::before { content: "📜"; font-size: 14px; }
+    .click-hint {
+      color: #ffd700;
+      font-size: 13px;
+      margin-top: 15px;
+      font-family: 'Noto Nastaliq Urdu', sans-serif;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+      animation: pulse-glow 1.5s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .letter-box {
+      width: 100%;
+      background: #fdf6e2;
+      border: 12px double #8d6e63;
+      border-radius: 8px;
+      padding: 25px 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      transform: scaleY(0);
+      transform-origin: top center;
+      opacity: 0;
+      transition: transform 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.1), opacity 0.8s ease;
+      z-index: 10;
+      display: none;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .letter-box.unfurled {
+      display: block;
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    .letter-header {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      color: #4e342e;
+      border-bottom: 1px dashed #bcaaa4;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+    .letter-body {
+      font-size: 15.5px;
+      line-height: 2.3;
+      text-align: justify;
+      color: #2b1d16;
+    }
+    .letter-body p {
+      margin-bottom: 18px;
+    }
+    .letter-footer {
+      margin-top: 25px;
+      border-top: 1px dashed #bcaaa4;
+      padding-top: 15px;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.8;
+      color: #4e342e;
+    }
+    .sparrow-wrapper.fly-away {
+      animation: fly-off-screen 1.6s forwards ease-in-out;
+    }
+    .replay-btn {
+      display: none;
+      margin-top: 15px;
+      padding: 6px 16px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px;
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.3s;
+      z-index: 12;
+      font-family: 'Noto Nastaliq Urdu', sans-serif;
+    }
+    .replay-btn:hover { background: rgba(255,255,255,0.25); }
+
+    @keyframes gentle-bob {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-5px); }
+    }
+    @keyframes gentle-swing {
+      0% { transform: rotate(-3deg); }
+      100% { transform: rotate(3deg); }
+    }
+    @keyframes pulse-glow {
+      0% { opacity: 0.6; text-shadow: 0 0 4px rgba(255,215,0,0.4); }
+      100% { opacity: 1; text-shadow: 0 0 12px rgba(255,215,0,0.9); }
+    }
+    @keyframes fly-off-screen {
+      0% { transform: translate(0, 0) scale(1); }
+      30% { transform: translate(-30px, -40px) scale(0.9) rotate(-5deg); }
+      100% { transform: translate(350px, -300px) scale(0.2) rotate(15deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stars"></div>
+
+  <div class="scene-container" id="scene">
+    <div class="branch" id="branch"></div>
+    
+    <div class="sparrow-wrapper" id="sparrowGroup" onclick="openLetter()">
+      <div class="sparrow">🐦</div>
+      <div class="scroll-bundle">
+        <div class="string"></div>
+        <div class="scroll-tied">خط کھولیں</div>
+      </div>
+      <div class="click-hint">پڑھیے! (خط پر کلک کریں)</div>
+    </div>
+
+    <div class="letter-box" id="letterBox">
+      <div class="letter-header">عزیز دوست کے نام خط</div>
+      <div class="letter-body">
+        <p><strong>عزیز دوست،</strong></p>
+        <p>السلام علیکم ورحمۃ اللہ وبرکاتہ،</p>
+        <p>امید ہے کہ آپ بخیریت ہوں گی اور ربِ کائنات کے فضل و کرم سے عافیت کے سائے میں ہوں گی۔ یہ خط میں ایک گہری یاد، بے ساختہ محبت اور سچی فکر کے ساتھ لکھ رہا ہوں۔ چھ سات ماہ کا عرصہ کوئی معمولی وقت نہیں ہوتا، مگر جب سے راولاکوٹ کے حالات یک لخت بگڑے اور ہم سب بکھر گئے، تب سے وقت جیسے ٹھہر سا گیا ہے۔</p>
+        <p>آپ کے اسلام آباد منتقل ہو جانے اور میرے مظفرآباد لوٹ آنے کے بعد سے ہماری ملاقات تو کیا، ایک دوسرے کی خبر بھی بس دل ہی دل میں سمٹ کر رہ گئی ہے۔ آج قلم اٹھایا ہے تو سب سے پہلے آپ کی صحت کا حال جاننا چاہتا ہوں۔ موسموں کے اتار چڑھاؤ اور اُس کٹھن دور کی تھکن نے کہیں آپ کی طبیعت پر تو اثر نہیں ڈالا؟ دعا ہے کہ آپ تندرست، توانا اور مطمئن ہوں۔</p>
+        <p>ان گزشتہ مہینوں میں زندگی کیسی رہی؟ نئے شہر، نئے ماحول اور نئی ذمہ داریوں کے درمیان آپ کا دل کیسا لگتا ہے؟ جامعہ کے وہ دن، وہ نشستیں اور وہ بے فکری آج بھی یاد آتی ہے تو دل بھر آتا ہے، مگر حالات نے ہمیں جس موڑ پر لا کھڑا کیا، اس نے سب کچھ بدل کر رکھ دیا۔ اگر کوئی بات دل پر بوجھ ہو، کوئی ادھوری خواہش ہو یا کوئی نئی خوشی جو آپ نے سمیٹی ہو، تو ضرور لکھیے گا۔</p>
+        <p>میں یہاں مظفرآباد کی وادیوں میں، اپنے معمولات اور ذمہ داریوں کے ساتھ مصروف ہوں، مگر آپ کی اور جامعہ کے ساتھیوں کی کمی ہمیشہ محسوس ہوتی ہے۔ جب بھی فرصت ملے، اپنے حالِ دل سے ضرور آگاہ کیجیے گا؛ آپ کے خط کا انتظار رہے گا۔</p>
+      </div>
+      <div class="letter-footer">
+        فقط دعاؤں اور نیک تمناؤں کے ساتھ،<br>
+        <strong>آپ کا مخلص دوست،</strong><br>
+        علی ارشاد
+      </div>
+    </div>
+
+    <button class="replay-btn" id="replayBtn" onclick="resetScene()">دوبارہ دیکھیں</button>
+  </div>
+
+  <script>
+    function openLetter() {
+      const bird = document.getElementById('sparrowGroup');
+      const letter = document.getElementById('letterBox');
+      const branch = document.getElementById('branch');
+      const replay = document.getElementById('replayBtn');
+
+      bird.classList.add('fly-away');
+
+      setTimeout(() => {
+        branch.style.opacity = '0';
+        letter.classList.add('unfurled');
+        replay.style.display = 'block';
+      }, 900);
+    }
+
+    function resetScene() {
+      const bird = document.getElementById('sparrowGroup');
+      const letter = document.getElementById('letterBox');
+      const branch = document.getElementById('branch');
+      const replay = document.getElementById('replayBtn');
+
+      letter.classList.remove('unfurled');
+      replay.style.display = 'none';
+
+      setTimeout(() => {
+        bird.classList.remove('fly-away');
+        branch.style.opacity = '1';
+      }, 300);
+    }
+  </script>
+</body>
+</html>
